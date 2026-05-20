@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jogo - Renascimento Cultural</title>
+
+<style>
+
+body{
+    font-family:Arial, Helvetica, sans-serif;
+    background:#eef3f8;
+    margin:0;
+    padding:20px;
+    text-align:center;
+}
+
+h1{
+    color:#333;
+}
+
+#pontuacao{
+    font-size:28px;
+    font-weight:bold;
+    margin:20px;
+    color:#1565C0;
+}
+
+.container{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+    max-width:1300px;
+    margin:auto;
+}
+
+.lado{
+    background:white;
+    border-radius:20px;
+    padding:20px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.15);
+}
+
+.imagens{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:15px;
+}
+
+.card{
+    border:4px solid #42A5F5;
+    border-radius:18px;
+    background:white;
+    padding:10px;
+    cursor:grab;
+    transition:0.2s;
+}
+
+.card:hover{
+    transform:scale(1.03);
+}
+
+.card img{
+    width:100%;
+    height:150px;
+    object-fit:cover;
+    border-radius:12px;
+}
+
+.dropzone{
+    border:4px dashed #90A4AE;
+    border-radius:18px;
+    background:#ECEFF1;
+    min-height:130px;
+    margin-bottom:15px;
+    padding:10px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    font-size:20px;
+    font-weight:bold;
+    color:#37474F;
+}
+
+.dropzone img{
+    width:100px;
+    height:100px;
+    object-fit:cover;
+    border-radius:10px;
+    margin-bottom:8px;
+}
+
+.correto{
+    background:#C8E6C9 !important;
+    border-color:#2E7D32 !important;
+}
+
+.errado{
+    background:#FFCDD2 !important;
+    border-color:#C62828 !important;
+}
+
+button{
+    padding:15px 25px;
+    border:none;
+    border-radius:12px;
+    background:#1976D2;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+    margin-top:20px;
+}
+
+button:hover{
+    background:#0D47A1;
+}
+
+@media(max-width:900px){
+
+    .container{
+        grid-template-columns:1fr;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>Jogo do Renascimento Cultural</h1>
+
+<div id="pontuacao">Pontuação: 0</div>
+
+<div class="container">
+
+    <div class="lado">
+        <h2>Arraste as imagens</h2>
+        <div class="imagens" id="imagens"></div>
+    </div>
+
+    <div class="lado">
+        <h2>Arraste para o nome correto</h2>
+        <div id="alternativas"></div>
+    </div>
+
+</div>
+
+<button onclick="novoJogo()">Novo Jogo</button>
+
+<br><br>
+
+<a href="index.html">
+    <button>Voltar para Index</button>
+</a>
+
+<script>
+
+const dados = [
+
+{nome:"Leonardo da Vinci", imagem:"img (1).png"},
+{nome:"Mona Lisa", imagem:"img (2).png"},
+{nome:"Artista", imagem:"img (3).png"},
+{nome:"Escultura", imagem:"img (4).png"},
+{nome:"Catedral", imagem:"img (5).png"},
+{nome:"Pintura", imagem:"img (6).png"},
+{nome:"Ferramentas", imagem:"img (7).png"},
+{nome:"Imprensa", imagem:"img (8).png"},
+{nome:"Navegações", imagem:"img (9).png"},
+{nome:"Globo", imagem:"img (10).png"},
+{nome:"Explorador", imagem:"img (11).png"},
+{nome:"Cidade", imagem:"img (12).png"},
+{nome:"Anjo", imagem:"img (13).png"},
+{nome:"Astronomia", imagem:"img (14).png"},
+{nome:"Escrita", imagem:"img (15).png"},
+{nome:"Papa", imagem:"img (16).png"},
+{nome:"Música", imagem:"img (17).png"},
+{nome:"Castelo", imagem:"img (18).png"},
+{nome:"Leitura", imagem:"img (19).png"},
+{nome:"Moedas", imagem:"img (20).png"},
+{nome:"Coluna", imagem:"img (21).png"},
+{nome:"Nobreza", imagem:"img (22).png"},
+{nome:"Praça", imagem:"img (23).png"},
+{nome:"Criação de Adão", imagem:"img (24).png"},
+{nome:"Telescópio", imagem:"img (25).png"}
+
+];
+
+let pontuacao = 0;
+
+function falar(texto){
+
+    let voz = new SpeechSynthesisUtterance(texto);
+
+    voz.lang = "pt-BR";
+    voz.rate = 0.9;
+
+    speechSynthesis.speak(voz);
+
+}
+
+function embaralhar(lista){
+
+    return [...lista].sort(() => Math.random() - 0.5);
+
+}
+
+function atualizarPontuacao(){
+
+    document.getElementById("pontuacao").innerHTML =
+    "Pontuação: " + pontuacao;
+
+}
+
+function drag(ev){
+
+    ev.dataTransfer.setData("imagem", ev.target.dataset.imagem);
+    ev.dataTransfer.setData("nome", ev.target.dataset.nome);
+
+}
+
+function permitirDrop(ev){
+
+    ev.preventDefault();
+
+}
+
+function drop(ev){
+
+    ev.preventDefault();
+
+    const nomeArrastado =
+    ev.dataTransfer.getData("nome");
+
+    const imagemArrastada =
+    ev.dataTransfer.getData("imagem");
+
+    const nomeCorreto =
+    ev.currentTarget.dataset.nome;
+
+    if(nomeArrastado === nomeCorreto){
+
+        ev.currentTarget.classList.add("correto");
+
+        ev.currentTarget.innerHTML = `
+            <img src="${imagemArrastada}">
+            <div>${nomeCorreto}</div>
+        `;
+
+        const cardOriginal =
+        document.querySelector(`[data-nome="${nomeArrastado}"].card`);
+
+        if(cardOriginal){
+            cardOriginal.remove();
+        }
+
+        pontuacao += 10;
+
+        atualizarPontuacao();
+
+        falar(nomeCorreto);
+
+    }else{
+
+        ev.currentTarget.classList.add("errado");
+
+        pontuacao -= 2;
+
+        atualizarPontuacao();
+
+        falar("Tente novamente");
+
+        setTimeout(() => {
+
+            ev.currentTarget.classList.remove("errado");
+
+        }, 1000);
+
+    }
+
+}
+
+function carregarRodada(){
+
+    document.getElementById("imagens").innerHTML = "";
+    document.getElementById("alternativas").innerHTML = "";
+
+    const rodada = embaralhar(dados).slice(0,8);
+
+    const imagensMisturadas = embaralhar(rodada);
+    const nomesMisturados = embaralhar(rodada);
+
+    imagensMisturadas.forEach(item => {
+
+        const card = document.createElement("div");
+
+        card.className = "card";
+        card.draggable = true;
+
+        card.dataset.nome = item.nome;
+        card.dataset.imagem = item.imagem;
+
+        card.innerHTML = `
+            <img src="${item.imagem}">
+        `;
+
+        card.addEventListener("dragstart", drag);
+
+        card.onclick = () => falar(item.nome);
+
+        document.getElementById("imagens")
+        .appendChild(card);
+
+    });
+
+    nomesMisturados.forEach(item => {
+
+        const area = document.createElement("div");
+
+        area.className = "dropzone";
+
+        area.dataset.nome = item.nome;
+
+        area.innerHTML = `
+            <div>${item.nome}</div>
+        `;
+
+        area.addEventListener("dragover", permitirDrop);
+
+        area.addEventListener("drop", drop);
+
+        area.onclick = () => falar(item.nome);
+
+        document.getElementById("alternativas")
+        .appendChild(area);
+
+    });
+
+}
+
+function novoJogo(){
+
+    carregarRodada();
+
+}
+
+carregarRodada();
+
+</script>
+
+</body>
+</html>
